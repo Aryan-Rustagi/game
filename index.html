@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ring-Out Sumo Arena</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="main-menu" class="menu-overlay" hidden>
+      <div class="menu-card">
+        <p class="menu-kicker">THE NIGHT TOURNAMENT</p><h2>RING-OUT<br><span>SUMO ARENA</span></h2>
+        <p>Choose your path to the top.</p>
+        <div class="menu-grid">
+          <button id="menu-quick" class="primary">Quick Play <small>Controllers or KB vs CPU</small></button>
+          <button id="menu-local">Local Match <small>2–4 players &amp; CPUs</small></button>
+          <button id="menu-training">Training <small>Learn the moves</small></button>
+          <button id="menu-tournament">Tournament <small>Three opponents, one trophy</small></button>
+          <button id="menu-settings">Settings &amp; Wrestler <small>Controls, audio and style</small></button>
+        </div>
+        <p id="menu-progress" class="menu-progress"></p>
+      </div>
+    </div>
+    <div id="training-panel" class="training-panel" hidden><b>TRAINING</b><span id="training-text"></span><button id="training-exit">Exit training</button></div>
+    <div id="stage" aria-hidden="true"></div>
+
+    <header>
+      <div class="brand">
+        <span class="emblem">●</span>
+        <div>
+          <small id="theme-tag">THE NIGHT TOURNAMENT</small>
+          <h1>RING-OUT <span>SUMO ARENA</span></h1>
+        </div>
+      </div>
+      <div class="first">FIRST TO <b id="rounds-target">3</b> WINS <span class="fps-badge" id="fps-indicator">60 FPS CAP</span></div>
+    </header>
+
+    <main>
+      <div id="loading-overlay">
+        <div class="loading-card">
+          <small>RING-OUT SUMO ARENA</small>
+          <h3>Preparing Dohyo...</h3>
+          <p id="loading-progress">Loading 3D wrestler & arena assets (0/7)</p>
+        </div>
+      </div>
+
+      <section id="scores" aria-label="Player scores"></section>
+      <div id="ko-feed" aria-live="polite"></div>
+      <button id="pause-button" type="button" hidden aria-label="Pause game">Ⅱ <span>PAUSE</span></button>
+      <div id="pause-overlay" hidden>
+        <div class="pause-card">
+          <small>TAKE A BREATHER</small>
+          <h2>PAUSED</h2>
+          <p>Press Esc or Start to return to the arena.</p>
+          <div class="pause-controls-strip">
+            <span><b>Throw</b> breaks <b>Brace</b></span>
+            <span><b>Brace</b> stops <b>Dash</b></span>
+            <span><b>Henka</b> dodges <b>Throw/Flurry</b></span>
+          </div>
+          <div class="pause-actions">
+            <button id="resume-button" class="primary" type="button">Resume match</button>
+            <button id="restart-round-button" type="button">Restart round</button>
+            <button id="quit-lobby-button" class="quiet" type="button">Quit to lobby</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="announcement" aria-live="polite">
+        <div id="eyebrow">WELCOME TO THE DOHYO</div>
+        <h2 id="state">LOBBY</h2>
+        <p id="message">Press A on your controller to join. Add a keyboard player and a CPU to play solo.</p>
+        <p id="stats-line" hidden></p>
+
+        <div id="actions">
+          <button id="quick-play" class="primary" type="button">Quick play · 1 player</button>
+          <button id="pads-join" type="button" hidden>Join controllers</button>
+          <button id="keyboard" type="button">Join KB1 (WASD)</button>
+          <button id="keyboard2" type="button">Join KB2 (Arrows)</button>
+          <button id="bot" type="button">Add CPU</button>
+          <button id="next" class="primary" type="button">Start match</button>
+          <button id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">Arena &amp; settings</button>
+          <button id="reset" class="quiet" type="button">Reset lobby</button>
+          <button id="menu-open" class="quiet" type="button">Main menu</button>
+        </div>
+
+        <!-- Collapsible Match Settings Panel inside the Lobby -->
+        <div id="settings-panel" hidden>
+          <div class="settings-grid">
+            <div class="setting-group">
+              <label for="setting-background">Background</label>
+              <select id="setting-background">
+                <option value="night" selected>Night Stadium</option>
+                <option value="day">Daytime Dojo</option>
+                <option value="minimal">Minimal Dark</option>
+                <option value="sakura">Sakura Courtyard</option>
+                <option value="sunset">Sunset Festival</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label for="setting-ring-size">Ring Size</label>
+              <select id="setting-ring-size">
+                <option value="6">Compact (6m)</option>
+                <option value="8" selected>Standard (8m)</option>
+                <option value="10">Grand (10m)</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label for="setting-physics">Physics</label>
+              <select id="setting-physics">
+                <option value="classic" selected>Classic Sumo</option>
+                <option value="heavy">Heavy Tank</option>
+                <option value="turbo">Turbo Arcade</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label for="setting-rounds">Rounds to Win</label>
+              <select id="setting-rounds">
+                <option value="1">1 Round</option>
+                <option value="3" selected>First to 3</option>
+                <option value="5">First to 5</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label for="setting-cpu">CPU Difficulty</label>
+              <select id="setting-cpu">
+                <option value="easy">Easy</option>
+                <option value="normal" selected>Normal</option>
+                <option value="ruthless">Ruthless</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label for="setting-sound">All audio</label>
+              <select id="setting-sound">
+                <option value="on" selected>Sound On</option>
+                <option value="muted">Muted</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label for="setting-music">Music volume <output id="music-value">35%</output></label>
+              <input id="setting-music" type="range" min="0" max="100" value="35" aria-label="Background music volume" />
+            </div>
+
+            <div class="setting-group">
+              <label for="setting-fps">Frame-rate limit</label>
+              <select id="setting-fps">
+                <option value="60" selected>60 FPS (recommended)</option>
+                <option value="30">30 FPS (battery saver)</option>
+                <option value="0">Display refresh (uncapped)</option>
+              </select>
+            </div>
+
+            <div class="setting-group"><label for="setting-sfx">Effects volume <output id="sfx-value">80%</output></label><input id="setting-sfx" type="range" min="0" max="100" value="80"></div>
+            <div class="setting-group"><label for="setting-shake">Camera shake</label><select id="setting-shake"><option value="on">On</option><option value="off">Off</option></select></div>
+            <div class="setting-group"><label for="setting-slow">Ring-out slow motion</label><select id="setting-slow"><option value="on">On</option><option value="off">Off</option></select></div>
+            <div class="setting-group"><label for="setting-player-name">Player 1 name</label><input id="setting-player-name" type="text" maxlength="14" value="Virender"></div>
+            <div class="setting-group"><label for="setting-player-color">Player 1 belt</label><select id="setting-player-color"><option value="red">Red</option><option value="blue">Blue</option><option value="gold">Gold</option><option value="green">Green</option><option value="purple">Purple</option></select></div>
+            <div class="setting-group"><label for="setting-hat">Player 1 headwear</label><select id="setting-hat"><option value="none">Classic</option><option value="headband">Headband</option><option value="crown">Champion crown</option></select></div>
+            <div class="setting-group"><label for="setting-celebration">Victory celebration</label><select id="setting-celebration"><option value="confetti">Confetti</option><option value="bounce">Victory bounce</option><option value="none">Minimal</option></select></div>
+            <div class="setting-group">
+              <label for="setting-graphics">Graphics</label>
+              <select id="setting-graphics">
+                <option value="high" selected>High (Canopy &amp; Crowd)</option>
+                <option value="standard">Standard</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label for="setting-surface">Arena Surface</label>
+              <select id="setting-surface">
+                <option value="clay" selected>Clay Dohyo</option>
+                <option value="ice">Slippery Ice Ring</option>
+                <option value="pillars">Bumper Pillars</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label for="setting-pickups">Ring Pickups</label>
+              <select id="setting-pickups">
+                <option value="on" selected>On (Chanko &amp; Salt)</option>
+                <option value="off">Off (Pure Sumo)</option>
+              </select>
+            </div>
+          </div>
+          <details class="bindings"><summary>Remap Player 1 keyboard controls</summary><p>Choose a different key for each action.</p><div id="bindings-list" class="settings-grid"></div><p id="binding-status" role="status"></p><button id="bindings-reset" type="button">Restore default keys</button></details>
+        </div>
+
+        <p id="hint">
+          Enter starts match · Esc or Start pauses · Switch input tabs in Controls ↘
+        </p>
+        <p id="asset-note" class="asset-note">3D Models: Loading wrestler model...</p>
+      </section>
+
+      <aside id="controls" aria-label="Game controls">
+        <div class="controls-header">
+          <b>CONTROLS</b>
+          <button id="controls-toggle" type="button" aria-expanded="true">Hide</button>
+        </div>
+
+        <div id="controls-body">
+          <div class="ctrl-tabs" role="tablist" aria-label="Control scheme">
+            <button class="ctrl-tab is-active" type="button" data-ctrl-tab="pad" role="tab" aria-selected="true">Xbox Pad</button>
+            <button class="ctrl-tab" type="button" data-ctrl-tab="kb1" role="tab" aria-selected="false">KB1</button>
+            <button class="ctrl-tab" type="button" data-ctrl-tab="kb2" role="tab" aria-selected="false">KB2</button>
+          </div>
+
+          <div class="ctrl-pane" data-ctrl-pane="pad">
+            <div class="ctrl-row"><span class="pad-key">L-Stick</span><span class="ctrl-name">Move</span><span class="ctrl-tag">Momentum</span></div>
+            <div class="ctrl-row"><span class="pad-btn btn-b">B</span><span class="ctrl-name">Dash / Tachiai</span><span class="ctrl-tag">Tap or Hold</span></div>
+            <div class="ctrl-row"><span class="pad-btn btn-x">X</span><span class="ctrl-name">Brace Guard</span><span class="ctrl-tag">Also LT</span></div>
+            <div class="ctrl-row"><span class="pad-btn btn-y">Y</span><span class="ctrl-name">Belt Throw</span><span class="ctrl-tag">Breaks Brace</span></div>
+            <div class="ctrl-row"><span class="pad-key">RB</span><span class="ctrl-name">Shiko Stomp</span><span class="ctrl-tag">Shockwave</span></div>
+            <div class="ctrl-row"><span class="pad-key">LB</span><span class="ctrl-name">Henka Dodge</span><span class="ctrl-tag">Sidestep</span></div>
+            <div class="ctrl-row"><span class="pad-key">RT</span><span class="ctrl-name">Tsuppari</span><span class="ctrl-tag">3-Hit Slap</span></div>
+            <div class="ctrl-row"><span class="pad-btn btn-a">A</span><span class="ctrl-name">Join / Next</span><span class="ctrl-tag">Start = Go</span></div>
+          </div>
+
+          <div class="ctrl-pane" data-ctrl-pane="kb1" hidden>
+            <div class="ctrl-row"><kbd>W A S D</kbd><span class="ctrl-name">Move</span><span class="ctrl-tag">Momentum</span></div>
+            <div class="ctrl-row"><kbd>Space</kbd><span class="ctrl-name">Dash / Tachiai</span><span class="ctrl-tag">Also L-Shift</span></div>
+            <div class="ctrl-row"><kbd>E</kbd><span class="ctrl-name">Brace Guard</span><span class="ctrl-tag">Hold</span></div>
+            <div class="ctrl-row"><kbd>Q</kbd><span class="ctrl-name">Belt Throw</span><span class="ctrl-tag">Breaks Brace</span></div>
+            <div class="ctrl-row"><kbd>F</kbd><span class="ctrl-name">Shiko Stomp</span><span class="ctrl-tag">Shockwave</span></div>
+            <div class="ctrl-row"><kbd>C</kbd><span class="ctrl-name">Henka Dodge</span><span class="ctrl-tag">Sidestep</span></div>
+            <div class="ctrl-row"><kbd>R</kbd><span class="ctrl-name">Tsuppari</span><span class="ctrl-tag">3-Hit Slap</span></div>
+            <div class="ctrl-row"><kbd>Enter</kbd><span class="ctrl-name">Start / Next</span><span class="ctrl-tag">Esc = Pause</span></div>
+          </div>
+
+          <div class="ctrl-pane" data-ctrl-pane="kb2" hidden>
+            <div class="ctrl-row"><kbd>↑ ↓ ← →</kbd><span class="ctrl-name">Move</span><span class="ctrl-tag">Momentum</span></div>
+            <div class="ctrl-row"><kbd>/</kbd><span class="ctrl-name">Dash / Tachiai</span><span class="ctrl-tag">Also R-Shift</span></div>
+            <div class="ctrl-row"><kbd>.</kbd><span class="ctrl-name">Brace Guard</span><span class="ctrl-tag">Also R-Ctrl</span></div>
+            <div class="ctrl-row"><kbd>M</kbd><span class="ctrl-name">Belt Throw</span><span class="ctrl-tag">Also Comma</span></div>
+            <div class="ctrl-row"><kbd>N</kbd><span class="ctrl-name">Shiko Stomp</span><span class="ctrl-tag">Also ;</span></div>
+            <div class="ctrl-row"><kbd>K</kbd><span class="ctrl-name">Henka Dodge</span><span class="ctrl-tag">Sidestep</span></div>
+            <div class="ctrl-row"><kbd>L</kbd><span class="ctrl-name">Tsuppari</span><span class="ctrl-tag">3-Hit Slap</span></div>
+            <div class="ctrl-row"><kbd>Enter</kbd><span class="ctrl-name">Start / Next</span><span class="ctrl-tag">Esc = Pause</span></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div id="error" role="alert" hidden></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
